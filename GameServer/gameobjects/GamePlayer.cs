@@ -3076,8 +3076,16 @@ namespace DOL.GS
 				// search for existing key
 				if (!m_specialization.ContainsKey(skill.KeyName))
 				{
-					// Adding
-					m_specialization.Add(skill.KeyName, skill);
+                    //Translate name before adding
+                    object obj = LanguageMgr.GetLanguageDataObject(Properties.SERV_LANGUAGE, "specialization_" + skill.ID, LanguageDataObject.eTranslationIdentifier.eSystem);
+
+                    if (obj is DBLanguageSpecialization lObj)
+                    {
+                        if (!string.IsNullOrEmpty(lObj.Name))
+                            skill.Name = lObj.Name;
+                    }
+                    // Adding
+                    m_specialization.Add(skill.KeyName, skill);
 
 					if (skill.KeyName == Specs.Stealth)
 						CanStealth = true;

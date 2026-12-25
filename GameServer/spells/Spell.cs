@@ -16,13 +16,13 @@
  * Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
  *
  */
+using DOL.AI.Brain;
+using DOL.Database;
+using DOL.Language;
 using System;
-using System.Text;
 using System.Collections.Generic;
 using System.Linq;
-
-using DOL.Database;
-using DOL.AI.Brain;
+using System.Text;
 
 namespace DOL.GS
 {
@@ -433,7 +433,26 @@ namespace DOL.GS
             m_minotaurspell = minotaur;
             // Params
             this.InitFromCollection<DBSpellXCustomValues>(dbspell.CustomValues, param => param.KeyName, param => param.Value);
-		}
+
+            object obj = LanguageMgr.GetLanguageDataObject(ServerProperties.Properties.SERV_LANGUAGE, dbspell.SpellID.ToString(), LanguageDataObject.eTranslationIdentifier.eSystem);
+
+            if (obj is DBLanguageSpell lObj)
+            {
+                //Don't translate target here, it's part of if-statements in english
+                if (!string.IsNullOrEmpty(lObj.Description))
+                    m_description = lObj.Description;
+                if (!string.IsNullOrEmpty(lObj.Message1))
+                    m_message1 = lObj.Message1;
+                if (!string.IsNullOrEmpty(lObj.Message2))
+                    m_message2 = lObj.Message2;
+                if (!string.IsNullOrEmpty(lObj.Message3))
+                    m_message3 = lObj.Message3;
+                if (!string.IsNullOrEmpty(lObj.Message4))
+                    m_message4 = lObj.Message4;
+                if (!string.IsNullOrEmpty(lObj.Name))
+                    m_name = lObj.Name;
+            }
+        }
 
 		/// <summary>
 		/// Make a copy of a spell but change the spell type

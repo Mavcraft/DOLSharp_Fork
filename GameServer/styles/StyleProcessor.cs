@@ -910,10 +910,28 @@ namespace DOL.GS.Styles
 							}
 							else
 							{
-								temp += spell.Name;
+                                object obj = LanguageMgr.GetLanguageDataObject(ServerProperties.Properties.SERV_LANGUAGE, spell.ID.ToString(), LanguageDataObject.eTranslationIdentifier.eSystem);
+                                DBLanguageSpell lObj = null;
+
+                                if (obj is DBLanguageSpell)
+                                {
+                                    lObj = obj as DBLanguageSpell;
+                                    if (!string.IsNullOrEmpty(lObj.Name))
+                                        temp += lObj.Name;
+                                    else
+                                        temp += spell.Name;
+                                }
+                                else
+                                {
+                                    temp += spell.Name;
+                                }
+                                temp += spell.Name;
 								delveInfo.Add(temp);
 								delveInfo.Add(" ");//empty line
-								Util.AddRange(delveInfo, spellHandler.DelveInfo);
+                                if (lObj != null && !string.IsNullOrEmpty(lObj.Description))
+                                    delveInfo.Add(lObj.Description);
+                                else
+                                    Util.AddRange(delveInfo, spellHandler.DelveInfo);
 							}
 						}
 					}

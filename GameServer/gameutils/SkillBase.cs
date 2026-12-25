@@ -215,7 +215,15 @@ namespace DOL.GS
 					{
 						try
 						{
-							m_spellLineIndex.Add(line.KeyName, new SpellLine(line.KeyName, line.Name, line.Spec, line.IsBaseLine));
+                            //Translate spell line
+                            object obj = LanguageMgr.GetLanguageDataObject(ServerProperties.Properties.SERV_LANGUAGE, "spellline_" + line.SpellLineID, LanguageDataObject.eTranslationIdentifier.eSystem);
+
+                            if (obj is DBLanguageSpellline lObj)
+                            {
+                                if (!string.IsNullOrEmpty(lObj.Name))
+                                    line.Name = lObj.Name;
+                            }
+                            m_spellLineIndex.Add(line.KeyName, new SpellLine(line.KeyName, line.Name, line.Spec, line.IsBaseLine));
 						}
 						catch (Exception e)
 						{

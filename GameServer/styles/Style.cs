@@ -16,11 +16,12 @@
  * Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
  *
  */
-using System;
-using System.Collections.Generic;
+using DOL.Database;
 using DOL.Database.Attributes;
 using DOL.GS;
-using DOL.Database;
+using DOL.Language;
+using System;
+using System.Collections.Generic;
 
 namespace DOL.GS.Styles
 {
@@ -138,7 +139,15 @@ namespace DOL.GS.Styles
 			: base(style.Name, style.ID, (ushort)style.Icon, style.SpecLevelRequirement, style.StyleID)
 		{
 			baseStyle = style;
-		}
+
+            //Translate style name
+            object obj = LanguageMgr.GetLanguageDataObject(ServerProperties.Properties.SERV_LANGUAGE, "style_" + style.StyleID, LanguageDataObject.eTranslationIdentifier.eSystem);
+            if (obj is DBLanguageStyle lObj)
+            {
+                if (!string.IsNullOrEmpty(lObj.Name))
+                    m_name = lObj.Name;
+            }
+        }
 
         public int ClassID
         {

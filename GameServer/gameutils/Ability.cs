@@ -16,15 +16,15 @@
  * Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
  *
  */
+using DOL.Database;
+using DOL.Language;
+using log4net;
 using System;
-using System.Linq;
 using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using System.Text;
-
-using DOL.Database;
-
-using log4net;
+using static DOL.Database.ArtifactBonus;
 
 namespace DOL.GS
 {
@@ -84,18 +84,29 @@ namespace DOL.GS
 			m_speclevel = speclevel;
 			m_serializedNames = displayname;
 			m_description = description;
-			UpdateCurrentName();
+			UpdateCurrentName(id);
 		}
 
 		/// <summary>
 		/// Updates the current ability name
 		/// </summary>
-		private void UpdateCurrentName()
+		private void UpdateCurrentName(int id)
 		{
 			try
 			{
 				string name = m_serializedNames;
-				var nameByLevel = new Dictionary<int, string>();
+
+                object obj = LanguageMgr.GetLanguageDataObject(ServerProperties.Properties.SERV_LANGUAGE, "ability_" + id, LanguageDataObject.eTranslationIdentifier.eSystem);
+
+                if (obj is DBLanguageAbility lObj)
+                {
+                    if (!string.IsNullOrEmpty(lObj.Description))
+                        m_description = lObj.Description;
+                    if (!string.IsNullOrEmpty(lObj.Name))
+                        name = lObj.Name;
+                }
+
+                var nameByLevel = new Dictionary<int, string>();
 				foreach (string levelNamePair in Util.SplitCSV(name.Trim()))
 				{
 					if (levelNamePair.Trim().Length <= 0)
@@ -196,7 +207,7 @@ namespace DOL.GS
 			{
 				int oldLevel = m_level;
 				base.Level = value;
-				UpdateCurrentName();
+				UpdateCurrentName(ID);
 				if (m_activeLiving != null)
 					OnLevelChange(oldLevel);
 			}
